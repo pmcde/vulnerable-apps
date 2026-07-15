@@ -31,7 +31,10 @@ class ReqHandler(BaseHTTPServer.BaseHTTPRequestHandler):
                 elif "v" in params:
                     content += re.sub(r"(v<b>)[^<]+(</b>)", r"\g<1>%s\g<2>" % params["v"], HTML_POSTFIX)
                 elif "object" in params:
-                    content = str(pickle.loads(params["object"]))
+                    try:
+                        content = str(json.loads(params["object"]))
+                    except (ValueError, TypeError):
+                        content = "Invalid JSON data"
                 elif "path" in params:
                     content = (open(os.path.abspath(params["path"]), "rb") if not "://" in params["path"] else urllib.urlopen(params["path"])).read()
                 elif "domain" in params:
