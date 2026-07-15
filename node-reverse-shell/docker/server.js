@@ -32,25 +32,25 @@ function getAnimals(query) {
 }
 
 function stringToRegexp(input) {
-    let output = input.replace(/[\[\]\\\^\$\.\|\?\+\(\)]/, "\\$&");
-    let prefix, suffix;
+    let output = input.replace(/[\[\]\\^$.|?+()]/, "\\$&");
+    let pattern;
 
     if (output[0] == '*') {
-        prefix = '/';
         output = output.replace(/^\*+/g, '');
+        pattern = output;
     } else {
-        prefix = '/^';
+        pattern = '^' + output;
     }
 
     if (output[output.length - 1] == '*') {
-        suffix = '/i';
         output = output.replace(/\*+$/g, '');
+        pattern = pattern.replace(/\*+$/g, '');
     } else {
-        suffix = '$/i';
+        pattern = pattern + '$';
     }
-    output = output.replace(/[\*]/, '.*');
+    pattern = pattern.replace(/[\*]/, '.*');
 
-    return eval(prefix + output + suffix);
+    return new RegExp(pattern, 'i');
 }
 
 const server = http.createServer(requestHandler);
